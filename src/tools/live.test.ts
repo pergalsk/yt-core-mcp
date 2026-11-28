@@ -64,7 +64,7 @@ function fakeYouTube() {
       }),
     },
     videos: {
-      list: vi.fn().mockResolvedValue({ data: { items: [{ id: BID, snippet: { title: 'Old', categoryId: '22' }, status: {} }] } }),
+      list: vi.fn().mockResolvedValue({ data: { items: [{ id: BID, snippet: { title: 'Old', categoryId: '22' }, status: { privacyStatus: 'private' } }] } }),
       update: vi.fn().mockResolvedValue({ data: {} }),
     },
     thumbnails: { set: vi.fn().mockResolvedValue({ data: { items: [] } }) },
@@ -283,6 +283,29 @@ describe('live tools', () => {
     });
     expect(yt.api.videos.update).not.toHaveBeenCalled();
     expect(parseData(result)).toMatchObject({ steps: { broadcast: 'ok' }, failedSteps: [] });
+  });
+
+  it('sets madeForKids on the broadcast and on the video (Studio audience answer)', async () => {
+    const yt = fakeYouTube();
+    const client = await connect(yt.factory);
+    await client.callTool({
+      name: 'live_schedule_broadcast',
+      arguments: { title: 'Live', startTime: '2026-12-01T19:00', madeForKids: false },
+    });
+    expect(yt.api.liveBroadcasts.insert.mock.calls[0]?.[0].requestBody.status).toEqual({
+      privacyStatus: 'private',
+      selfDeclaredMadeForKids: false,
+    });
+    const statusOnly = {
+      part: ['status'],
+      requestBody: { id: BID, status: { privacyStatus: 'private', selfDeclaredMadeForKids: false } },
+    };
+    expect(yt.api.videos.update).toHaveBeenLastCalledWith(statusOnly);
+
+    const result = await client.callTool({ name: 'live_update_broadcast', arguments: { broadcastId: BID, madeForKids: false } });
+    expect(parseData(result)).toMatchObject({ steps: { broadcast: 'ok', videoDetails: 'ok' }, failedSteps: [] });
+    expect(yt.api.videos.update).toHaveBeenLastCalledWith(statusOnly);
+    expect(yt.api.videos.update).toHaveBeenCalledTimes(2);
   });
 
   it('live_update_broadcast refuses an empty patch', async () => {

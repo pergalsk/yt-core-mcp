@@ -206,9 +206,14 @@ async function updateBroadcast(
 }
 
 /** Video-level fields of a broadcast (set via videos.update), or undefined if none given. */
-function videoPatch(args: Pick<VideoPatch, 'categoryId' | 'tags' | 'defaultLanguage'>): VideoPatch | undefined {
-  const { categoryId, tags, defaultLanguage } = args;
-  return [categoryId, tags, defaultLanguage].some((v) => v !== undefined) ? { categoryId, tags, defaultLanguage } : undefined;
+function videoPatch(
+  args: Pick<VideoPatch, 'categoryId' | 'tags' | 'defaultLanguage' | 'madeForKids'>,
+): VideoPatch | undefined {
+  // madeForKids is also set on the video: Studio's audience answer reads it from there, not from the broadcast.
+  const { categoryId, tags, defaultLanguage, madeForKids } = args;
+  return [categoryId, tags, defaultLanguage, madeForKids].some((v) => v !== undefined)
+    ? { categoryId, tags, defaultLanguage, madeForKids }
+    : undefined;
 }
 
 function summary(b: youtube_v3.Schema$LiveBroadcast) {
@@ -243,10 +248,10 @@ export function registerLiveTools(server: McpServer, yt: YouTubeFactory): void {
       title: 'Schedule live broadcast',
       description:
         'Plans (never starts) a live broadcast: liveBroadcasts.insert → bind to an existing stream → thumbnail → ' +
-        'category/tags/language (videos.update) → add to playlist. Default privacy is private. Options not given are ' +
+        'category/tags/language/made-for-kids (videos.update) → add to playlist. Default privacy is private. Options not given are ' +
         'not sent, so YouTube defaults apply. If a later step fails, the broadcast is kept and the result lists ' +
         'what failed. Costs 1 quota unit, plus 1 for bind, 50 each for thumbnail and playlist, and 51 for ' +
-        'category/tags/language. Needs the `core` permission group.',
+        'category/tags/language/made-for-kids. Needs the `core` permission group.',
       inputSchema: {
         title,
         startTime,
@@ -307,7 +312,7 @@ export function registerLiveTools(server: McpServer, yt: YouTubeFactory): void {
       description:
         'Changes a planned broadcast. Only the given fields change; the rest is kept (fetch → merge → update). ' +
         'Privacy is changed with live_publish_broadcast. Costs 2 quota units for broadcast fields, 50 for the ' +
-        'thumbnail and 51 for category/tags/language (only the parts that change). Needs the `core` permission group.',
+        'thumbnail and 51 for category/tags/language/made-for-kids (only the parts that change). Needs the `core` permission group.',
       inputSchema: {
         broadcastId,
         title: title.optional(),
