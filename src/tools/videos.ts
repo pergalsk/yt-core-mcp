@@ -35,6 +35,7 @@ export interface VideoPatch {
   categoryId?: string | undefined;
   defaultLanguage?: string | undefined;
   privacyStatus?: 'public' | 'unlisted' | 'private' | undefined;
+  madeForKids?: boolean | undefined;
 }
 
 /**
@@ -48,9 +49,10 @@ export async function updateVideo(
   patch: VideoPatch,
   beforeUpdate?: (current: youtube_v3.Schema$Video) => Promise<void>,
 ): Promise<youtube_v3.Schema$Video> {
-  const { privacyStatus, ...snippetPatch } = patch;
+  const { privacyStatus, madeForKids, ...snippetPatch } = patch;
   const snippetChanged = Object.values(snippetPatch).some((v) => v !== undefined);
-  if (!snippetChanged && privacyStatus === undefined) throw new Error('Nothing to update.');
+  const statusChanged = privacyStatus !== undefined || madeForKids !== undefined;
+  if (!snippetChanged && !statusChanged) throw new Error('Nothing to update.');
 
   const current = (await api.videos.list({ part: ['snippet', 'status'], id: [id] })).data.items?.[0];
   if (!current?.snippet || !current.status) throw new Error(`Video ${id} not found or not owned by you.`);
@@ -70,16 +72,17 @@ export async function updateVideo(
     });
     part.push('snippet');
   }
-  if (privacyStatus !== undefined) {
+  if (statusChanged) {
     const s = current.status;
+    const privacy = privacyStatus ?? s.privacyStatus;
     body.status = defined({
-      privacyStatus,
+      privacyStatus: privacy,
       // A scheduled publish time is only allowed on private videos.
-      publishAt: privacyStatus === 'private' ? s.publishAt : null,
+      publishAt: privacy === 'private' ? s.publishAt : null,
       embeddable: s.embeddable,
       license: s.license,
       publicStatsViewable: s.publicStatsViewable,
-      selfDeclaredMadeForKids: s.selfDeclaredMadeForKids,
+      selfDeclaredMadeForKids: madeForKids ?? s.selfDeclaredMadeForKids,
       containsSyntheticMedia: s.containsSyntheticMedia,
     });
     part.push('status');
@@ -115,7 +118,7 @@ export function registerVideoTools(server: McpServer, yt: YouTubeFactory): void 
     {
       title: 'Update video',
       description:
-        'Changes title, description, tags, category or privacy of your video. Only the given fields change; ' +
+        'Changes title, description, tags, category, privacy or made-for-kids of your video. Only the given fields change; ' +
         'the rest is kept (fetch → merge → videos.update). WARNING: privacyStatus public makes the video visible to ' +
         'everyone. Costs ~51 quota units. ' +
         'Needs the `core` permission group.',
@@ -126,6 +129,7 @@ export function registerVideoTools(server: McpServer, yt: YouTubeFactory): void 
         tags: tags.optional().describe('Replaces all tags. Max 500 characters in total.'),
         categoryId: z.string().regex(/^\d+$/).optional().describe('Numeric category id (see categories_list).'),
         privacyStatus: z.enum(['public', 'unlisted', 'private']).optional(),
+        madeForKids: z.boolean().optional().describe('Self-declared made for kids (the Studio audience answer).'),
       },
       annotations: OVERWRITE,
     },

@@ -161,6 +161,31 @@ describe('video tools', () => {
     });
   });
 
+  it('video_update sets madeForKids and keeps privacy and other status fields without asking', async () => {
+    const yt = fakeYouTube();
+    const elicit = vi.fn((): ElicitResult => ({ action: 'decline' }));
+    const result = await (await connect(yt.factory, elicit)).callTool({
+      name: 'video_update',
+      arguments: { videoId: VID, madeForKids: false },
+    });
+
+    expect(result.isError).toBeFalsy();
+    expect(elicit).not.toHaveBeenCalled();
+    expect(yt.api.videos.update).toHaveBeenCalledWith({
+      part: ['status'],
+      requestBody: {
+        id: VID,
+        status: {
+          privacyStatus: 'private',
+          publishAt: '2026-12-01T10:00:00Z',
+          embeddable: true,
+          license: 'youtube',
+          selfDeclaredMadeForKids: false,
+        },
+      },
+    });
+  });
+
   it('video_update changes nothing when going public is declined or cannot be confirmed', async () => {
     const yt = fakeYouTube();
     const declined = await (await connect(yt.factory, () => ({ action: 'decline' }))).callTool({
