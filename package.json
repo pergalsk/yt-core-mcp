@@ -1,8 +1,24 @@
 {
   "name": "yt-core-mcp",
   "version": "0.1.0",
-  "private": true,
   "description": "MCP server for YouTube live stream scheduling and channel management (official APIs only).",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "youtube",
+    "youtube-api",
+    "live-stream",
+    "claude"
+  ],
+  "homepage": "https://yt-core-mcp.bytenose.com",
+  "bugs": {
+    "url": "https://github.com/pergalsk/yt-core-mcp/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pergalsk/yt-core-mcp.git"
+  },
+  "author": "Peter Gál",
   "type": "module",
   "bin": {
     "yt-core-mcp": "dist/bin.js"
@@ -11,7 +27,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=26"
+    "node": ">=22"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -21,7 +37,7 @@
     "test:coverage": "vitest run --coverage --coverage.thresholds.statements=90 --coverage.thresholds.branches=75 --coverage.thresholds.functions=90 --coverage.thresholds.lines=90",
     "start": "node dist/bin.js"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "dependencies": {
     "@googleapis/youtube": "40.0.2",
     "@googleapis/youtubeanalytics": "11.0.1",
@@ -32,7 +48,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@types/node": "26.6.6",
+    "@types/node": "22.20.5",
     "@vitest/coverage-v8": "5.0.5",
     "eslint": "10.14.0",
     "typescript": "6.0.3",

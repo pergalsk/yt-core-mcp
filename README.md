@@ -33,7 +33,7 @@ Every tool description says which permission group it needs and how much quota i
 
 ## Quick start
 
-You need Node.js 26+ and a Google account that owns the channel.
+You need Node.js 22+ and a Google account that owns the channel.
 
 ```sh
 npm ci && npm run build

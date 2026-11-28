@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0
+
+First npm release.
+
+- MCP server for your own YouTube channel: live streams, videos, uploads, thumbnails, playlists, channel, search.
+- Optional permission groups: `engagement` (captions, comments) and `analytics`.
+- Terminal-only login (`yt-core-mcp auth`) with PKCE; refresh token stored in the OS vault.
+- Confirmations before risky actions; local file access limited to `YT_CORE_MCP_MEDIA_ROOT`.
+- Node.js 22+.
