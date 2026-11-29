@@ -19,59 +19,109 @@
     </header>
     <main>
       <h1>Quick guide</h1>
-      <p>The shortest way from zero to your first working tool call. It takes about 15 minutes, most of it in Google Cloud Console.</p>
+      <p>From zero to your first working tool call in about 15 minutes. Most of the time is step 1, which you do only once.</p>
 
       <ol class="flow" aria-label="Steps">
-        <li>Google client</li>
-        <li>Build</li>
+        <li>Google client file</li>
         <li>Log in</li>
         <li>Connect AI</li>
-        <li>Try it</li>
+        <li>Check</li>
       </ol>
 
-      <p>You need <strong>Node.js 22+</strong> and the Google account that owns your YouTube channel.</p>
+      <p>
+        You need <strong>Node.js 22+</strong> (<a href="https://nodejs.org/">nodejs.org</a>) and the Google account that owns your
+        YouTube channel. No download or build: <code>npx</code> fetches yt-core-mcp for you.
+      </p>
 
-      <h2>1. Create a Google client</h2>
+      <h2 id="google">1. Create your Google client file (one time)</h2>
+      <p>yt-core-mcp talks to YouTube with your own Google "app". You create it once, for free.</p>
       <ol>
-        <li>Open <a href="https://console.cloud.google.com/">Google Cloud Console</a> and create a project.</li>
-        <li><em>APIs &amp; Services → Library</em>: enable <strong>YouTube Data API v3</strong> (and <strong>YouTube Analytics API</strong> if you want analytics).</li>
+        <li>Open <a href="https://console.cloud.google.com/">Google Cloud Console</a> → project menu at the top → <strong>New project</strong> → any name → <strong>Create</strong>.</li>
         <li>
-          <em>Google Auth Platform → Branding / Audience</em>: user type <strong>External</strong>, add your account as a test user, then
-          <strong>Publish app → In production</strong>. In <em>Testing</em> mode your login expires every 7 days.
+          <em>APIs &amp; Services → Library</em>: search <strong>YouTube Data API v3</strong> → <strong>Enable</strong>. For analytics, also
+          enable <strong>YouTube Analytics API</strong>.
         </li>
-        <li><em>Clients → Create client → Desktop app</em>. Download the JSON file.</li>
-        <li>Save it as <code>%APPDATA%\yt-core-mcp\client_secret.json</code> (macOS/Linux: <code>~/.config/yt-core-mcp/client_secret.json</code>).</li>
+        <li>
+          <em>Google Auth Platform → Get started</em>: app name (anything), your email, audience <strong>External</strong> →
+          <strong>Create</strong>.
+        </li>
+        <li>
+          <em>Audience</em> → <strong>Publish app</strong> → <strong>In production</strong>. Without this, Google logs you out every 7 days.
+        </li>
+        <li><em>Clients → Create client</em> → application type <strong>Desktop app</strong> → <strong>Create</strong> → <strong>Download JSON</strong>.</li>
+        <li>
+          Move the downloaded file to the place yt-core-mcp looks for it:
+          <p>Windows (PowerShell):</p>
+          <pre><code>mkdir $env:APPDATA\yt-core-mcp
+move $HOME\Downloads\client_secret_*.json $env:APPDATA\yt-core-mcp\client_secret.json</code></pre>
+          <p>macOS / Linux:</p>
+          <pre><code>mkdir -p ~/.config/yt-core-mcp
+mv ~/Downloads/client_secret_*.json ~/.config/yt-core-mcp/client_secret.json</code></pre>
+        </li>
       </ol>
+      <p class="note">This file is your app's ID, not your password. Your login is a separate step and stays in your computer's vault.</p>
 
-      <h2>2. Build</h2>
-      <pre><code>npm ci
-npm run build</code></pre>
-
-      <h2>3. Log in</h2>
-      <p>Run this in a terminal. Your browser opens; sign in and approve.</p>
-      <pre><code>node dist/bin.js auth</code></pre>
-      <p>Want captions, comments and analytics too? Add every permission at once:</p>
-      <pre><code>node dist/bin.js auth --add all</code></pre>
-
-      <h2>4. Connect your AI assistant</h2>
-      <p>Claude Code (use your own path):</p>
-      <pre><code>claude mcp add yt-core -- node D:/Projects/yt-core-mcp/dist/bin.js</code></pre>
-      <p>Other clients: see <a href="/docs#connect">Connect an MCP client</a>.</p>
-
-      <h2>5. Try it</h2>
-      <p>Ask your assistant:</p>
+      <h2 id="login">2. Log in</h2>
+      <p>In a terminal (never through the AI):</p>
+      <pre><code>npx -y yt-core-mcp auth</code></pre>
       <ul>
-        <li><em>“Check yt-core auth status.”</em></li>
-        <li><em>“List my last 5 live streams.”</em></li>
-        <li><em>“Schedule a private live stream for next Sunday 9:00 called Test.”</em></li>
+        <li>Your browser opens. Pick the account that owns the channel and approve.</li>
+        <li>
+          Google may show <em>"Google hasn't verified this app"</em>. It is your own app from step 1, so click <strong>Advanced</strong> →
+          <strong>Go to … (unsafe)</strong>.
+        </li>
+        <li>The terminal prints <code>Logged in</code>.</li>
       </ul>
+      <p>Want captions, comments and analytics too? Run this as well (optional):</p>
+      <pre><code>npx -y yt-core-mcp auth --add all</code></pre>
+
+      <h2 id="connect">3. Connect your AI assistant</h2>
+      <p>
+        Pick a folder for files you want to upload (thumbnails, videos, captions), for example <code>D:/Media/YouTube</code>. The server can
+        read only from this folder. Put your own folder in place of <code>&lt;media folder&gt;</code> below.
+      </p>
+
+      <h3>Claude Code</h3>
+      <p>Windows:</p>
+      <pre><code>claude mcp add yt-core -s user -e YT_CORE_MCP_MEDIA_ROOT=&lt;media folder&gt; -- cmd /c npx -y yt-core-mcp</code></pre>
+      <p>macOS / Linux:</p>
+      <pre><code>claude mcp add yt-core -s user -e YT_CORE_MCP_MEDIA_ROOT=&lt;media folder&gt; -- npx -y yt-core-mcp</code></pre>
+      <ul>
+        <li><code>-s user</code> = available in all your projects.</li>
+        <li><code>-e …</code> = setting for the server. Leave it out if you don't need uploads.</li>
+        <li>Windows needs <code>cmd /c</code> to start <code>npx</code>.</li>
+      </ul>
+
+      <h3>Claude Desktop</h3>
+      <p>
+        Open <em>Settings → Developer → Edit Config</em>. That opens <code>claude_desktop_config.json</code>
+        (Windows: <code>%APPDATA%\Claude\</code>, macOS: <code>~/Library/Application Support/Claude/</code>). Add:
+      </p>
+      <pre><code>{
+  "mcpServers": {
+    "yt-core": {
+      "command": "npx",
+      "args": ["-y", "yt-core-mcp"],
+      "env": { "YT_CORE_MCP_MEDIA_ROOT": "&lt;media folder&gt;" }
+    }
+  }
+}</code></pre>
+      <p>On Windows use <code>"command": "cmd"</code> and <code>"args": ["/c", "npx", "-y", "yt-core-mcp"]</code>. Then restart Claude Desktop.</p>
+      <p>Other clients: same command and settings, see <a href="/docs#connect">Connect an MCP client</a>.</p>
+
+      <h2 id="check">4. Check it works</h2>
+      <ol>
+        <li>Claude Code: run <code>/mcp</code> — <code>yt-core</code> should say <em>connected</em>.</li>
+        <li>Ask your assistant: <em>“Check yt-core auth status.”</em> It should say you are logged in and list your permission groups.</li>
+        <li>Try: <em>“List my last 5 live streams.”</em></li>
+      </ol>
       <p class="note">
         Before anything risky — deleting, replying to a comment, or making a video public — the assistant has to ask you to confirm.
       </p>
 
       <h2>Next</h2>
       <ul>
-        <li>Upload files (thumbnails, videos, captions)? Set the <a href="/docs#configuration">media folder</a>.</li>
+        <li>Change a setting or update to a new version? See <a href="/docs#change">Change settings later</a>.</li>
         <li>Something fails? See <a href="/docs#troubleshooting">Troubleshooting</a>.</li>
         <li>How is my account protected? See <a href="/docs#security">Security</a>.</li>
       </ul>
