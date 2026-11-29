@@ -7,6 +7,7 @@ Website: quick guide and docs in [`web/`](web/) (`quick-guide.html`, `docs.html`
 - [Features](#features)
 - [Quick start](#quick-start)
 - [Setup step by step](#setup-step-by-step)
+  - [Change settings later](#change-settings-later)
 - [CLI reference](#cli-reference)
 - [Permission groups](#permission-groups)
 - [Configuration](#configuration)
@@ -33,49 +34,71 @@ Every tool description says which permission group it needs and how much quota i
 
 ## Quick start
 
-You need Node.js 22+ and a Google account that owns the channel.
+You need Node.js 22+ and the Google account that owns the channel. No clone or build: `npx` fetches the package.
 
 ```sh
-npm ci && npm run build
-node dist/bin.js auth                 # log in (opens the browser)
-claude mcp add yt-core -- node D:/Projects/yt-core-mcp/dist/bin.js
+npx -y yt-core-mcp auth                                    # 1. log in (opens the browser)
+claude mcp add yt-core -s user -- npx -y yt-core-mcp       # 2. connect Claude Code (Windows: -- cmd /c npx -y yt-core-mcp)
 ```
 
-Before this you need a Google OAuth client file — see [Setup step by step](#setup-step-by-step).
+Before this you need your own Google OAuth client file — see [Setup step by step](#setup-step-by-step).
+Click-by-click version: [Quick guide](https://yt-core-mcp.bytenose.com/quick-guide).
 
 ## Setup step by step
 
 1. **Google Cloud project** (one time)
-   - Create a project in [Google Cloud Console](https://console.cloud.google.com/).
+   - In [Google Cloud Console](https://console.cloud.google.com/) create a project.
    - *APIs & Services → Library*: enable **YouTube Data API v3** (and **YouTube Analytics API** if you want analytics).
-   - *Google Auth Platform → Branding / Audience*: user type **External**, add the channel owner account as a test user.
-     Then **Publish app → In production** — in *Testing* mode Google expires refresh tokens after 7 days.
-   - *Clients → Create client → Application type: Desktop app*. Download the JSON.
-2. **Client file**: save the JSON as `%APPDATA%\yt-core-mcp\client_secret.json`
-   (macOS/Linux: `~/.config/yt-core-mcp/client_secret.json`), or set `YT_CORE_MCP_CLIENT_FILE` to its path.
-3. **Build**: `npm ci && npm run build`
-4. **Log in** in a terminal (never through the AI): `node dist/bin.js auth`
-   - Add more permissions later, e.g. `node dist/bin.js auth --add analytics` or `--add all`.
-5. **Register the server in your MCP client**
-   - Claude Code: `claude mcp add yt-core -- node D:/Projects/yt-core-mcp/dist/bin.js`
-   - Claude Desktop (`claude_desktop_config.json`):
+   - *Google Auth Platform → Get started*: any app name, your email, audience **External**.
+   - *Audience → Publish app → In production* — in *Testing* mode Google expires the login after 7 days.
+   - *Clients → Create client → Desktop app → Download JSON*.
+2. **Client file**: move the JSON to where yt-core-mcp looks for it (or set `YT_CORE_MCP_CLIENT_FILE`):
+   ```powershell
+   # Windows (PowerShell)
+   mkdir $env:APPDATAyt-core-mcp
+   move $HOMEDownloadsclient_secret_*.json $env:APPDATAyt-core-mcpclient_secret.json
+   ```
+   ```sh
+   # macOS / Linux
+   mkdir -p ~/.config/yt-core-mcp && mv ~/Downloads/client_secret_*.json ~/.config/yt-core-mcp/client_secret.json
+   ```
+3. **Log in** in a terminal (never through the AI): `npx -y yt-core-mcp auth`
+   - Google shows *"Google hasn't verified this app"* — it is your own app, so click *Advanced → Go to … (unsafe)*.
+   - Optional: `npx -y yt-core-mcp auth --add all` for captions, comments and analytics.
+4. **Connect your MCP client.** Replace `<media folder>` with the only folder the server may read files from (thumbnails, videos, captions). Leave the `-e` / `env` part out if you don't upload files.
+   - Claude Code:
+     ```sh
+     # Windows
+     claude mcp add yt-core -s user -e YT_CORE_MCP_MEDIA_ROOT=<media folder> -- cmd /c npx -y yt-core-mcp
+     # macOS / Linux
+     claude mcp add yt-core -s user -e YT_CORE_MCP_MEDIA_ROOT=<media folder> -- npx -y yt-core-mcp
+     ```
+     `-s user` = all your projects. Windows needs `cmd /c` to start `npx`.
+   - Claude Desktop: *Settings → Developer → Edit Config* (`%APPDATA%Claudeclaude_desktop_config.json`, macOS `~/Library/Application Support/Claude/claude_desktop_config.json`):
      ```json
      {
        "mcpServers": {
          "yt-core": {
-           "command": "node",
-           "args": ["D:/Projects/yt-core-mcp/dist/bin.js"],
-           "env": { "YT_CORE_MCP_MEDIA_ROOT": "D:/Media/YouTube" }
+           "command": "npx",
+           "args": ["-y", "yt-core-mcp"],
+           "env": { "YT_CORE_MCP_MEDIA_ROOT": "<media folder>" }
          }
        }
      }
      ```
-6. **Local files** (optional — thumbnails, videos, captions): set `YT_CORE_MCP_MEDIA_ROOT` to the only folder the server may read. Not set ⇒ file uploads are off.
-7. Ask your assistant: *"Check yt-core auth status"* — it should say you are logged in.
+     On Windows use `"command": "cmd"` and `"args": ["/c", "npx", "-y", "yt-core-mcp"]`. Restart the app.
+5. **Check**: in Claude Code run `/mcp` (`yt-core` should be connected), then ask *"Check yt-core auth status"*.
+
+### Change settings later
+
+- Claude Code: `claude mcp remove yt-core -s user`, then `claude mcp add …` again with the new `-e` values. Check with `claude mcp get yt-core`, reconnect with `/mcp`.
+- Claude Desktop: edit `env` in the config file, restart the app.
+- Permissions: `npx -y yt-core-mcp auth --add <group>` in a terminal, then reconnect.
+- New version: `npx` keeps a cached copy. Run `npx -y yt-core-mcp@latest auth --status` once, then reconnect.
 
 ## CLI reference
 
-Run with `node dist/bin.js <command>` (or `yt-core-mcp <command>` if installed as a bin).
+Run in a terminal as `npx -y yt-core-mcp <command>`.
 
 | Command | What it does |
 |---|---|
@@ -126,7 +149,7 @@ sequenceDiagram
     participant Google
     participant Vault as Windows Credential Manager
 
-    You->>CLI: node dist/bin.js auth
+    You->>CLI: npx -y yt-core-mcp auth
     CLI->>CLI: start loopback server on 127.0.0.1:random port<br/>create PKCE verifier + random state
     CLI->>Browser: open Google consent page
     You->>Google: sign in, approve permissions
@@ -183,22 +206,31 @@ The YouTube Data API gives each Cloud project **10,000 units per day** by defaul
 
 | Problem | Fix |
 |---|---|
-| `Not logged in` | Run `node dist/bin.js auth`. |
-| `Permission "<group>" not granted` | Run `node dist/bin.js auth --add <group>` (or `--add all`), then reconnect the MCP server. |
-| `Login expired or was revoked` / `invalid_grant` | Run `node dist/bin.js auth` again. If it happens every 7 days, publish the app *In production* (see Setup step 1). |
+| `Not logged in` | Run `npx -y yt-core-mcp auth`. |
+| `Permission "<group>" not granted` | Run `npx -y yt-core-mcp auth --add <group>` (or `--add all`), then reconnect the MCP server. |
+| `Login expired or was revoked` / `invalid_grant` | Run `npx -y yt-core-mcp auth` again. If it happens every 7 days, publish the app *In production* (see Setup step 1). |
 | `OAuth client file not found` | Save the client JSON to the default path or set `YT_CORE_MCP_CLIENT_FILE`. |
 | `...the MCP client does not support elicitation. Refused.` | Your MCP client can't show confirmations; use a client that supports elicitation (e.g. Claude Code). |
 | Uploaded videos stay private | Uploads from unverified API projects are locked to private until the project passes a YouTube audit. |
 | File upload refused | Set `YT_CORE_MCP_MEDIA_ROOT` and put the file inside that folder (no links/shortcuts). |
-| New tools/inputs don't show up | Run `npm run build` and reconnect the server (`/mcp` in Claude Code). |
+| New tools/inputs don't show up | Get the newest version (see [Change settings later](#change-settings-later)) and reconnect (`/mcp` in Claude Code). |
 
 ## Development
 
+Work on yt-core-mcp itself:
+
 ```sh
+git clone https://github.com/pergalsk/yt-core-mcp.git
+cd yt-core-mcp
+npm ci
 npm run lint
 npm run typecheck
 npm test
 npm run build
 ```
+
+Run your local build instead of the npm package: `claude mcp add yt-core -- node <repo folder>/dist/bin.js`.
+
+Releases: bump `version` in `package.json`, merge, push a tag `vX.Y.Z` — the *Publish to npm* workflow publishes it.
 
 The website (`web/`) is plain HTML + CSS, deployed on Vercel (`cleanUrls`). Preview it locally with `npx serve web`.

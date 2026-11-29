@@ -147,6 +147,7 @@ pre {
   border-radius: 6px;
   background: var(--code-bg);
   overflow-x: auto;
+  white-space: pre-wrap;
   font-size: 0.9rem;
   line-height: 1.5;
 }
