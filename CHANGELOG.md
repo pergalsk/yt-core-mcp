@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- New easy setup guide around `npx -y yt-core-mcp` (README, quick guide, docs).
+- First release published by the GitHub Actions workflow (npm trusted publishing).
+
 ## 0.1.0
 
 First npm release.
