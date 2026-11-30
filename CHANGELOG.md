@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Simpler docs for MCP users: plain-English setup, fixed Windows paths, all commands in one section.
+- README diagrams as SVG images (npm can show them).
+
 ## 0.1.1
 
 - New easy setup guide around `npx -y yt-core-mcp` (README, quick guide, docs).
