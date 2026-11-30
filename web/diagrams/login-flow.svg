@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" role="img" aria-labelledby="title">
+  <title id="title">Login flow: you log in in a terminal, Google returns a code to 127.0.0.1, the refresh token is saved in the system password vault.</title>
+  <style>
+    .bg { fill: #ffffff; stroke: #d1d9e0; }
+    .box { fill: #f6f8fa; stroke: #d1d9e0; }
+    .t { fill: #1f2328; font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-anchor: middle; }
+    .h { font-weight: 600; }
+    .life { stroke: #d1d9e0; stroke-dasharray: 4 4; }
+    .msg { stroke: #59636e; stroke-width: 1.5; fill: none; }
+    .dash { stroke-dasharray: 5 4; }
+    .head { fill: #59636e; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0,0L10,5L0,10z" />
+    </marker>
+  </defs>
+  <rect class="bg" x="0.5" y="0.5" width="719" height="359" rx="8" />
+
+  <line class="life" x1="90" y1="50" x2="90" y2="345" />
+  <line class="life" x1="270" y1="50" x2="270" y2="345" />
+  <line class="life" x1="450" y1="50" x2="450" y2="345" />
+  <line class="life" x1="630" y1="50" x2="630" y2="345" />
+
+  <rect class="box" x="20" y="16" width="140" height="34" rx="6" />
+  <text class="t h" x="90" y="38">You</text>
+  <rect class="box" x="200" y="16" width="140" height="34" rx="6" />
+  <text class="t h" x="270" y="38">yt-core-mcp auth</text>
+  <rect class="box" x="380" y="16" width="140" height="34" rx="6" />
+  <text class="t h" x="450" y="38">Google</text>
+  <rect class="box" x="560" y="16" width="140" height="34" rx="6" />
+  <text class="t h" x="630" y="38">Password vault</text>
+
+  <line class="msg" x1="90" y1="90" x2="268" y2="90" marker-end="url(#a)" />
+  <text class="t" x="180" y="83">log in (terminal)</text>
+
+  <line class="msg" x1="270" y1="130" x2="448" y2="130" marker-end="url(#a)" />
+  <text class="t" x="360" y="123">consent page + PKCE</text>
+
+  <line class="msg" x1="90" y1="170" x2="448" y2="170" marker-end="url(#a)" />
+  <text class="t" x="360" y="163">approve</text>
+
+  <line class="msg" x1="450" y1="210" x2="272" y2="210" marker-end="url(#a)" />
+  <text class="t" x="360" y="203">code to 127.0.0.1</text>
+
+  <line class="msg" x1="270" y1="250" x2="448" y2="250" marker-end="url(#a)" />
+  <text class="t" x="360" y="243">exchange code</text>
+
+  <line class="msg dash" x1="450" y1="290" x2="272" y2="290" marker-end="url(#a)" />
+  <text class="t" x="360" y="283">refresh token</text>
+
+  <line class="msg" x1="270" y1="330" x2="628" y2="330" marker-end="url(#a)" />
+  <text class="t" x="540" y="323">save token</text>
+</svg>
