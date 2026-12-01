@@ -26,7 +26,7 @@ export function createServer(store = new TokenStore(), yt: YouTubeFactory = yout
         'Shows whether yt-core-mcp is logged in to YouTube, whether the stored token still works, ' +
         'which permission groups are granted and the resolved config (default timezone and region, ' +
         'whether the media folder is set). ' +
-        'Login itself can only be done by the user in a terminal (`npx -y yt-core-mcp auth`).',
+        'Login itself can only be done by the user in a terminal (`npx yt-core-mcp auth`).',
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     () =>
@@ -44,7 +44,7 @@ export function createServer(store = new TokenStore(), yt: YouTubeFactory = yout
             const tokenError = await checkRefreshToken(stored.refreshToken);
             result.tokenValid = tokenError === null;
             if (tokenError !== null) {
-              result.tokenError = `${tokenError} — run \`npx -y yt-core-mcp auth\` in a terminal to log in again.`;
+              result.tokenError = `${tokenError} — run \`npx yt-core-mcp auth\` in a terminal to log in again.`;
             }
           }
         } catch (err) {

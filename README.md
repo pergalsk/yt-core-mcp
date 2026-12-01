@@ -27,9 +27,9 @@ You need Node.js 22+ and the Google account that owns the channel.
    - Publish the app **In production**. In *Testing* mode Google logs you out every 7 days.
    - Create an OAuth client of type **Desktop app** and download its JSON file.
    - Make a folder named `yt-core-mcp` in your app data folder and move the JSON file into it as `client_secret.json`. The app data folder is `%APPDATA%` on Windows and `~/.config` on macOS and Linux.
-2. **Log in** in a terminal. Your browser opens; sign in with the channel owner account and approve:
+2. **Log in** in a terminal (if `npx` asks to install the package, answer yes). Your browser opens; sign in with the channel owner account and approve:
    ```sh
-   npx -y yt-core-mcp auth
+   npx yt-core-mcp auth
    ```
    Google warns that the app isn't verified. It's your own app, so choose *Advanced → Go to … (unsafe)*.
 3. **Add the server to your MCP client** (Windows needs `cmd /c`, see [Connect options](#connect-options)):
@@ -90,12 +90,14 @@ On macOS and Linux, use `"command": "npx"` and leave `/c` and `npx` out of `args
 Run these in a terminal. The model can't run them for you — login stays with you.
 
 ```sh
-npx -y yt-core-mcp auth                     # log in
-npx -y yt-core-mcp auth --add analytics     # add one permission group
-npx -y yt-core-mcp auth --add all           # add all permission groups
-npx -y yt-core-mcp auth --status            # show login and granted groups
-npx -y yt-core-mcp auth --logout            # log out and revoke access at Google
+npx yt-core-mcp auth                   # log in
+npx yt-core-mcp auth --add analytics   # add one permission group
+npx yt-core-mcp auth --add all         # add all permission groups
+npx yt-core-mcp auth --status          # show login and granted groups
+npx yt-core-mcp auth --logout          # log out and revoke access at Google
 ```
+
+The first time, `npx` asks *"Ok to proceed?"* before it downloads the package. To skip that question, add `-y`: `npx -y yt-core-mcp auth`.
 
 ## Permission groups
 

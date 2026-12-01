@@ -21,16 +21,16 @@ describe('tool results', () => {
   });
 
   it('passes auth errors through unchanged', () => {
-    const result = errorResult(new AuthRequiredError('Not logged in. Run `npx -y yt-core-mcp auth` in a terminal.'));
+    const result = errorResult(new AuthRequiredError('Not logged in. Run `npx yt-core-mcp auth` in a terminal.'));
     expect(result).toEqual({
       isError: true,
-      content: [{ type: 'text', text: 'Not logged in. Run `npx -y yt-core-mcp auth` in a terminal.' }],
+      content: [{ type: 'text', text: 'Not logged in. Run `npx yt-core-mcp auth` in a terminal.' }],
     });
   });
 
   it('turns a revoked refresh token into a re-login hint', () => {
     expect(errorResult(new Error('invalid_grant')).content).toEqual([
-      { type: 'text', text: 'Login expired or was revoked. Run `npx -y yt-core-mcp auth` in a terminal.' },
+      { type: 'text', text: 'Login expired or was revoked. Run `npx yt-core-mcp auth` in a terminal.' },
     ]);
   });
 
@@ -88,7 +88,7 @@ describe('YouTube API errors', () => {
     });
     expect(parsed(errorResult(err))).toMatchObject({
       reason: 'insufficientPermissions',
-      hint: `Missing permission. Run \`npx -y yt-core-mcp auth --add ${group}\` in a terminal.`,
+      hint: `Missing permission. Run \`npx yt-core-mcp auth --add ${group}\` in a terminal.`,
     });
   });
 
@@ -98,7 +98,7 @@ describe('YouTube API errors', () => {
       details: [{ reason: 'ACCESS_TOKEN_SCOPE_INSUFFICIENT' }],
     });
     expect(parsed(errorResult(err))).toMatchObject({
-      hint: 'Missing permission. Run `npx -y yt-core-mcp auth --add analytics` in a terminal.',
+      hint: 'Missing permission. Run `npx yt-core-mcp auth --add analytics` in a terminal.',
     });
   });
 
@@ -113,7 +113,7 @@ describe('YouTube API errors', () => {
   it('still maps an OAuth invalid_grant response to the re-login hint', () => {
     const err = Object.assign(new Error('invalid_grant'), { response: { status: 400, data: { error: 'invalid_grant' } } });
     expect(errorResult(err).content).toEqual([
-      { type: 'text', text: 'Login expired or was revoked. Run `npx -y yt-core-mcp auth` in a terminal.' },
+      { type: 'text', text: 'Login expired or was revoked. Run `npx yt-core-mcp auth` in a terminal.' },
     ]);
   });
 });

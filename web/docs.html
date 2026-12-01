@@ -83,11 +83,12 @@
 
       <h2 id="commands">Commands</h2>
       <p>Run these in a terminal. The model can't run them for you — login stays with you.</p>
-      <pre><code>npx -y yt-core-mcp auth                     # log in
-npx -y yt-core-mcp auth --add analytics     # add one permission group
-npx -y yt-core-mcp auth --add all           # add all permission groups
-npx -y yt-core-mcp auth --status            # show login and granted groups
-npx -y yt-core-mcp auth --logout            # log out and revoke access at Google</code></pre>
+      <pre><code>npx yt-core-mcp auth                   # log in
+npx yt-core-mcp auth --add analytics   # add one permission group
+npx yt-core-mcp auth --add all         # add all permission groups
+npx yt-core-mcp auth --status          # show login and granted groups
+npx yt-core-mcp auth --logout          # log out and revoke access at Google</code></pre>
+      <p>The first time, <code>npx</code> asks <em>“Ok to proceed?”</em> before it downloads the package. To skip that question, add <code>-y</code>: <code>npx -y yt-core-mcp auth</code>.</p>
 
       <h2 id="permissions">Permission groups</h2>
       <ul>

@@ -151,7 +151,7 @@ describe('search tools', () => {
     const client = await connect(youtubeFactory(emptyStore));
     const result = await client.callTool({ name: 'videos_trending', arguments: {} });
     expect(result.isError).toBe(true);
-    expect(result.content).toEqual([{ type: 'text', text: 'Not logged in. Run `npx -y yt-core-mcp auth` in a terminal.' }]);
+    expect(result.content).toEqual([{ type: 'text', text: 'Not logged in. Run `npx yt-core-mcp auth` in a terminal.' }]);
   });
 
   it('returns API errors as tool errors', async () => {
