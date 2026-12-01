@@ -135,6 +135,6 @@ describe('analytics tools', () => {
     const client = await connect(analyticsFactory(emptyStore));
     const result = await client.callTool({ name: 'analytics_overview', arguments: range });
     expect(result.isError).toBe(true);
-    expect(result.content).toEqual([{ type: 'text', text: 'Not logged in. Run `yt-core-mcp auth` in a terminal.' }]);
+    expect(result.content).toEqual([{ type: 'text', text: 'Not logged in. Run `npx -y yt-core-mcp auth` in a terminal.' }]);
   });
 });

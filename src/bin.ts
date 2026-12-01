@@ -11,7 +11,7 @@ try {
     const { runServer } = await import('./server.js');
     await runServer();
   } else {
-    log(`Unknown command "${command}". Use "yt-core-mcp auth --help" or run without arguments to start the MCP server.`);
+    log(`Unknown command "${command}". Use "npx -y yt-core-mcp auth --help" or run without arguments to start the MCP server.`);
     process.exitCode = 1;
   }
 } catch (err) {

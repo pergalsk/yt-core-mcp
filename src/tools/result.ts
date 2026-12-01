@@ -55,7 +55,7 @@ function googleApiErrorResult(err: GoogleApiError): CallToolResult | undefined {
     error: 'YouTube API request failed.',
     status,
     reason,
-    hint: missingScope ? `Missing permission. Run \`yt-core-mcp auth --add ${group}\` in a terminal.` : undefined,
+    hint: missingScope ? `Missing permission. Run \`npx -y yt-core-mcp auth --add ${group}\` in a terminal.` : undefined,
     notice: UNTRUSTED_NOTICE,
     untrustedData: { message: typeof apiError.message === 'string' ? apiError.message : undefined },
   };
@@ -69,7 +69,7 @@ export function errorResult(err: unknown): CallToolResult {
   }
   let message = err instanceof Error ? err.message : 'Unknown error';
   if (!(err instanceof AuthRequiredError) && message.includes('invalid_grant')) {
-    message = 'Login expired or was revoked. Run `yt-core-mcp auth` in a terminal.';
+    message = 'Login expired or was revoked. Run `npx -y yt-core-mcp auth` in a terminal.';
   }
   return { isError: true, content: [{ type: 'text', text: message }] };
 }
