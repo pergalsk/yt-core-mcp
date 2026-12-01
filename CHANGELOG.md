@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Security: `cross-spawn` updated to 7.1.2 (GHSA-ghv9-86vm-4v8m, used by the MCP SDK).
+
 ## 0.1.2
 
 - Simpler docs for MCP users: plain-English setup, fixed Windows paths, all commands in one section.
