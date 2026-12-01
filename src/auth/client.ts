@@ -34,10 +34,10 @@ export function getAuthorizedClient(group: ScopeGroup, store = new TokenStore())
   const stored = store.load();
   if (!stored) {
     cached = null;
-    throw new AuthRequiredError('Not logged in. Run `npx -y yt-core-mcp auth` in a terminal.');
+    throw new AuthRequiredError('Not logged in. Run `npx yt-core-mcp auth` in a terminal.');
   }
   if (!grantedGroups(stored.scopes).includes(group)) {
-    throw new AuthRequiredError(`Permission "${group}" not granted. Run \`npx -y yt-core-mcp auth --add ${group}\` in a terminal.`);
+    throw new AuthRequiredError(`Permission "${group}" not granted. Run \`npx yt-core-mcp auth --add ${group}\` in a terminal.`);
   }
 
   const key = credentialKey(stored);
