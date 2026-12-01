@@ -6,11 +6,11 @@ import { clientFilePath } from '../auth/client-config.js';
 import { log } from '../util/log.js';
 
 const USAGE = `Usage:
-  yt-core-mcp auth                 Log in (core YouTube permission)
-  yt-core-mcp auth --add <group>   Add a permission group (${ALL_GROUPS.join(', ')})
-  yt-core-mcp auth --add all       Add every permission group at once (optional, asks for the most access)
-  yt-core-mcp auth --status        Show login status
-  yt-core-mcp auth --logout        Revoke and remove the stored token
+  npx -y yt-core-mcp auth                 Log in (core YouTube permission)
+  npx -y yt-core-mcp auth --add <group>   Add a permission group (${ALL_GROUPS.join(', ')})
+  npx -y yt-core-mcp auth --add all       Add every permission group at once (optional, asks for the most access)
+  npx -y yt-core-mcp auth --status        Show login status
+  npx -y yt-core-mcp auth --logout        Revoke and remove the stored token
 
 The engagement group covers captions and comments ("captions" and "comments" are accepted as aliases).`;
 

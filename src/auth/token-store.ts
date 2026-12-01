@@ -44,11 +44,11 @@ export class TokenStore {
     try {
       parsed = JSON.parse(raw);
     } catch {
-      throw new Error('Stored credential is corrupted. Run `yt-core-mcp auth --logout` and log in again.');
+      throw new Error('Stored credential is corrupted. Run `npx -y yt-core-mcp auth --logout` and log in again.');
     }
     const result = StoredCredentialSchema.safeParse(parsed);
     if (!result.success) {
-      throw new Error('Stored credential has an invalid format. Run `yt-core-mcp auth --logout` and log in again.');
+      throw new Error('Stored credential has an invalid format. Run `npx -y yt-core-mcp auth --logout` and log in again.');
     }
     return result.data;
   }
