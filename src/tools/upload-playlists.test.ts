@@ -206,7 +206,7 @@ describe('upload and playlist tools', () => {
   it('video_upload asks before uploading as public or unlisted', async () => {
     await writeFile(join(media, 'clip.mp4'), MP4);
     const yt = fakeYouTube();
-    const elicit = vi.fn((): ElicitResult => ({ action: 'accept', content: { confirm: true } }));
+    const elicit = vi.fn((): ElicitResult => ({ action: 'accept' }));
     const result = await (await connect(yt, elicit)).callTool({
       name: 'video_upload',
       arguments: { file: 'clip.mp4', title: 'My video', privacyStatus: 'public' },
@@ -235,7 +235,7 @@ describe('upload and playlist tools', () => {
 
   it('playlist_create asks before creating a public playlist', async () => {
     const yt = fakeYouTube();
-    const elicit = vi.fn((): ElicitResult => ({ action: 'accept', content: { confirm: true } }));
+    const elicit = vi.fn((): ElicitResult => ({ action: 'accept' }));
     const client = await connect(yt, elicit);
     const result = await client.callTool({ name: 'playlist_create', arguments: { title: 'New', privacyStatus: 'public' } });
     expect(result.isError).toBeFalsy();

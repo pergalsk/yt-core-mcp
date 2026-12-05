@@ -354,7 +354,7 @@ describe('live tools', () => {
 
   it('live_publish_broadcast changes privacy after confirmation', async () => {
     const yt = fakeYouTube();
-    const elicit = vi.fn((): ElicitResult => ({ action: 'accept', content: { confirm: true } }));
+    const elicit = vi.fn((): ElicitResult => ({ action: 'accept' }));
     const result = await (await connect(yt.factory, elicit)).callTool({
       name: 'live_publish_broadcast',
       arguments: { broadcastId: BID, privacyStatus: 'public' },
@@ -387,7 +387,7 @@ describe('live tools', () => {
   it('live_publish_broadcast explains an API refusal with a YouTube Studio hint', async () => {
     const yt = fakeYouTube();
     yt.api.liveBroadcasts.update.mockRejectedValue(new Error('Forbidden'));
-    const result = await (await connect(yt.factory, () => ({ action: 'accept', content: { confirm: true } }))).callTool({
+    const result = await (await connect(yt.factory, () => ({ action: 'accept' }))).callTool({
       name: 'live_publish_broadcast',
       arguments: { broadcastId: BID, privacyStatus: 'public' },
     });
@@ -449,7 +449,7 @@ describe('live_schedule_broadcast privacy confirmation', () => {
 
   it('asks before scheduling a public broadcast', async () => {
     const yt = fakeYouTube();
-    const elicit = vi.fn((): ElicitResult => ({ action: 'accept', content: { confirm: true } }));
+    const elicit = vi.fn((): ElicitResult => ({ action: 'accept' }));
     const result = await (await connect(yt.factory, elicit)).callTool({
       name: 'live_schedule_broadcast',
       arguments: { ...args, privacyStatus: 'public' },
