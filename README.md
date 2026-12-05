@@ -7,7 +7,7 @@ Website: [yt-core-mcp.bytenose.com](https://yt-core-mcp.bytenose.com) — [Quick
 ## What it can do
 
 - **Live streams**: schedule, update, publish, list and delete broadcasts; list streams.
-- **Videos**: read and edit details, set a thumbnail, upload, delete.
+- **Videos**: read and edit details, set a thumbnail, upload, delete. Settings: audio language, license, altered (AI) content, paid promotion, recording date, brand partner.
 - **Playlists**: list, create, add and remove videos.
 - **Channel**: channel info, video categories, trending videos, public search.
 - **Captions**: list and upload caption tracks. Needs *engagement*.

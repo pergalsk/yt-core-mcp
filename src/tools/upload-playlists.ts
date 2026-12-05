@@ -7,6 +7,7 @@ import { confirmPrivacy } from './confirm.js';
 import { resumableUpload, type AuthFactory } from './resumable-upload.js';
 import { runTool, untrustedResult } from './result.js';
 import { description, pageToken, resourceId, tags, title, videoId } from './schemas.js';
+import { settingsParts, videoSettings } from './videos.js';
 import type { YouTubeFactory } from './youtube.js';
 
 const UPLOAD_URL = 'https://www.googleapis.com/upload/youtube/v3/videos';
@@ -48,6 +49,7 @@ export function registerUploadAndPlaylistTools(server: McpServer, yt: YouTubeFac
         tags: tags.optional().describe('Max 500 characters in total.'),
         categoryId: z.string().regex(/^\d+$/).optional().describe('Numeric video category id.'),
         privacyStatus: privacyStatus.default('private'),
+        ...videoSettings,
       },
       annotations: WRITE,
     },
@@ -56,20 +58,27 @@ export function registerUploadAndPlaylistTools(server: McpServer, yt: YouTubeFac
         const file = await openGuardedFile(args.file, 'video');
         try {
           await confirmPrivacy(server, `new video "${args.title}"`, args.privacyStatus);
+          const extra = settingsParts(args);
           const video: youtube_v3.Schema$Video = {
             snippet: {
               title: args.title,
               ...(args.description !== undefined && { description: args.description }),
               ...(args.tags !== undefined && { tags: args.tags }),
               ...(args.categoryId !== undefined && { categoryId: args.categoryId }),
+              ...(args.defaultAudioLanguage !== undefined && { defaultAudioLanguage: args.defaultAudioLanguage }),
             },
-            status: { privacyStatus: args.privacyStatus },
+            status: {
+              privacyStatus: args.privacyStatus,
+              ...(args.license !== undefined && { license: args.license }),
+              ...(args.containsSyntheticMedia !== undefined && { containsSyntheticMedia: args.containsSyntheticMedia }),
+            },
+            ...extra.body,
           };
           // The googleapis client only does multipart uploads, so the resumable protocol
           // is done with the OAuth client directly.
           const data = await resumableUpload<youtube_v3.Schema$Video>(auth('core'), {
             url: UPLOAD_URL,
-            params: { uploadType: 'resumable', part: 'snippet,status' },
+            params: { uploadType: 'resumable', part: ['snippet', 'status', ...extra.part].join(',') },
             metadata: video,
             file,
           });

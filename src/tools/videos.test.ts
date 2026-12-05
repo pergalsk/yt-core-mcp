@@ -161,6 +161,57 @@ describe('video tools', () => {
     });
   });
 
+  it('video_update sets audio language, license, altered content, paid promotion, recording date and brand partner', async () => {
+    const yt = fakeYouTube();
+    const result = await (await connect(yt.factory)).callTool({
+      name: 'video_update',
+      arguments: {
+        videoId: VID,
+        defaultAudioLanguage: 'sk',
+        license: 'creativeCommon',
+        containsSyntheticMedia: true,
+        hasPaidProductPlacement: true,
+        recordingDate: '2026-11-30',
+        brandPartner: '@brand',
+      },
+    });
+
+    expect(result.isError).toBeFalsy();
+    expect(yt.api.videos.update).toHaveBeenCalledWith({
+      part: ['snippet', 'status', 'paidProductPlacementDetails', 'recordingDetails', 'brandPartner'],
+      requestBody: {
+        id: VID,
+        snippet: { title: 'Old', description: 'Keep me', tags: ['a'], categoryId: '22', defaultLanguage: 'sk', defaultAudioLanguage: 'sk' },
+        status: {
+          privacyStatus: 'private',
+          publishAt: '2026-12-01T10:00:00Z',
+          embeddable: true,
+          license: 'creativeCommon',
+          containsSyntheticMedia: true,
+        },
+        paidProductPlacementDetails: { hasPaidProductPlacement: true },
+        recordingDetails: { recordingDate: '2026-11-30T00:00:00.000Z' },
+        brandPartner: { channelHandle: '@brand' },
+      },
+    });
+  });
+
+  it('video_update sends only the brand partner part, by channel id or null to remove it', async () => {
+    const yt = fakeYouTube();
+    const client = await connect(yt.factory);
+    await client.callTool({ name: 'video_update', arguments: { videoId: VID, brandPartner: 'UCabcdefghijklmnopqrstuv' } });
+    expect(yt.api.videos.update).toHaveBeenLastCalledWith({
+      part: ['brandPartner'],
+      requestBody: { id: VID, brandPartner: { channelId: 'UCabcdefghijklmnopqrstuv' } },
+    });
+    await client.callTool({ name: 'video_update', arguments: { videoId: VID, brandPartner: null } });
+    expect(yt.api.videos.update).toHaveBeenLastCalledWith({ part: ['brandPartner'], requestBody: { id: VID, brandPartner: {} } });
+
+    const bad = await client.callTool({ name: 'video_update', arguments: { videoId: VID, brandPartner: 'brand', recordingDate: '30.11.2026' } });
+    expect(bad.isError).toBe(true);
+    expect(yt.api.videos.update).toHaveBeenCalledTimes(2);
+  });
+
   it('video_update sets madeForKids and keeps privacy and other status fields without asking', async () => {
     const yt = fakeYouTube();
     const elicit = vi.fn((): ElicitResult => ({ action: 'decline' }));
@@ -262,10 +313,13 @@ describe('video tools', () => {
   it('video_get returns untrusted video details', async () => {
     const yt = fakeYouTube();
     const result = await (await connect(yt.factory)).callTool({ name: 'video_get', arguments: { ids: [VID] } });
-    expect(yt.api.videos.list).toHaveBeenCalledWith({ part: ['snippet', 'status', 'statistics', 'contentDetails'], id: [VID] });
+    expect(yt.api.videos.list).toHaveBeenCalledWith({
+      part: ['snippet', 'status', 'statistics', 'contentDetails', 'paidProductPlacementDetails', 'recordingDetails', 'brandPartner'],
+      id: [VID],
+    });
     expect(parseText(result)).toMatchObject({
       notice: UNTRUSTED_NOTICE,
-      untrustedData: [{ id: VID, title: 'Old', privacyStatus: 'private', viewCount: '5' }],
+      untrustedData: [{ id: VID, title: 'Old', privacyStatus: 'private', license: 'youtube', viewCount: '5' }],
     });
   });
 
