@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+- Fix: `yt-core-mcp auth` shows `npx` login commands and the full vault list.
+- Docs: terminal commands without `-y` (mentioned as optional).
+- Dependencies: `@googleapis/youtube` 40.1.0, `google-auth-library` 11.3.4.
+
 ## 0.1.3
 
 - Security: `cross-spawn` updated to 7.1.2 (GHSA-ghv9-86vm-4v8m, used by the MCP SDK).
