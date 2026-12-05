@@ -141,6 +141,37 @@ describe('upload and playlist tools', () => {
     expect(uploaded.data.snippet.bytes).toBe(MP4.length);
   });
 
+  it('video_upload sends extra settings and their parts', async () => {
+    await writeFile(join(media, 'clip.mp4'), MP4);
+    const yt = fakeYouTube();
+    const result = await (await connect(yt)).callTool({
+      name: 'video_upload',
+      arguments: {
+        file: 'clip.mp4',
+        title: 'My video',
+        defaultAudioLanguage: 'sk',
+        license: 'youtube',
+        containsSyntheticMedia: false,
+        hasPaidProductPlacement: false,
+        recordingDate: '2026-11-30',
+      },
+    });
+
+    expect(result.isError).toBeFalsy();
+    expect(yt.authRequest).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        params: { uploadType: 'resumable', part: 'snippet,status,paidProductPlacementDetails,recordingDetails' },
+        data: {
+          snippet: { title: 'My video', defaultAudioLanguage: 'sk' },
+          status: { privacyStatus: 'private', license: 'youtube', containsSyntheticMedia: false },
+          paidProductPlacementDetails: { hasPaidProductPlacement: false },
+          recordingDetails: { recordingDate: '2026-11-30T00:00:00.000Z' },
+        },
+      }),
+    );
+  });
+
   it('video_upload refuses files outside the media folder without calling the API', async () => {
     const yt = fakeYouTube();
     const client = await connect(yt);

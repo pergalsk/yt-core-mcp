@@ -7,7 +7,7 @@ import { defined } from '../util/defined.js';
 import { OVERWRITE, READ_ONLY } from './annotations.js';
 import { confirmPrivacy } from './confirm.js';
 import { jsonResult, runTool, untrustedResult } from './result.js';
-import { description, maxResults, pageToken, tags, title, videoId } from './schemas.js';
+import { description, languageCode, maxResults, pageToken, tags, title, videoId } from './schemas.js';
 import type { YouTubeFactory } from './youtube.js';
 
 /** Uploads a JPEG/PNG (≤2 MB, read via the file guard) as the video's custom thumbnail. */
@@ -28,7 +28,60 @@ export async function setThumbnail(
   }
 }
 
-export interface VideoPatch {
+/** Extra Studio settings, shared by video_update, video_upload and the live broadcast tools. */
+export const videoSettings = {
+  defaultAudioLanguage: languageCode.optional().describe('Language spoken in the video / broadcast, e.g. "sk".'),
+  license: z.enum(['youtube', 'creativeCommon']).optional().describe('Video license.'),
+  containsSyntheticMedia: z
+    .boolean()
+    .optional()
+    .describe('Altered or synthetic (AI) content that looks real (the Studio "altered content" answer).'),
+  hasPaidProductPlacement: z
+    .boolean()
+    .optional()
+    .describe('Contains paid promotion (product placement, sponsorship, endorsement).'),
+  recordingDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .describe('Recording date, YYYY-MM-DD.'),
+  brandPartner: z
+    .union([z.string().regex(/^@[\w.-]{3,30}$/), z.string().regex(/^UC[\w-]{22}$/), z.null()])
+    .optional()
+    .describe('Brand partner channel: @handle or channel id (UC...). null removes it.'),
+};
+
+export interface VideoSettings {
+  defaultAudioLanguage?: string | undefined;
+  license?: 'youtube' | 'creativeCommon' | undefined;
+  containsSyntheticMedia?: boolean | undefined;
+  hasPaidProductPlacement?: boolean | undefined;
+  recordingDate?: string | undefined;
+  brandPartner?: string | null | undefined;
+}
+
+/** Parts that hold only one setting: sent as they are, no need to merge with current values. */
+export function settingsParts(s: VideoSettings): { body: youtube_v3.Schema$Video; part: string[] } {
+  const body: youtube_v3.Schema$Video = {};
+  const part: string[] = [];
+  if (s.hasPaidProductPlacement !== undefined) {
+    body.paidProductPlacementDetails = { hasPaidProductPlacement: s.hasPaidProductPlacement };
+    part.push('paidProductPlacementDetails');
+  }
+  if (s.recordingDate !== undefined) {
+    body.recordingDetails = { recordingDate: `${s.recordingDate}T00:00:00.000Z` };
+    part.push('recordingDetails');
+  }
+  if (s.brandPartner !== undefined) {
+    // An empty object removes the partner. A handle is input only; YouTube returns the channel id.
+    body.brandPartner =
+      s.brandPartner === null ? {} : s.brandPartner.startsWith('@') ? { channelHandle: s.brandPartner } : { channelId: s.brandPartner };
+    part.push('brandPartner');
+  }
+  return { body, part };
+}
+
+export interface VideoPatch extends VideoSettings {
   title?: string | undefined;
   description?: string | undefined;
   tags?: string[] | undefined;
@@ -49,10 +102,12 @@ export async function updateVideo(
   patch: VideoPatch,
   beforeUpdate?: (current: youtube_v3.Schema$Video) => Promise<void>,
 ): Promise<youtube_v3.Schema$Video> {
-  const { privacyStatus, madeForKids, ...snippetPatch } = patch;
+  const { privacyStatus, madeForKids, license, containsSyntheticMedia, ...rest } = patch;
+  const { hasPaidProductPlacement, recordingDate, brandPartner, ...snippetPatch } = rest;
+  const extra = settingsParts({ hasPaidProductPlacement, recordingDate, brandPartner });
   const snippetChanged = Object.values(snippetPatch).some((v) => v !== undefined);
-  const statusChanged = privacyStatus !== undefined || madeForKids !== undefined;
-  if (!snippetChanged && !statusChanged) throw new Error('Nothing to update.');
+  const statusChanged = [privacyStatus, madeForKids, license, containsSyntheticMedia].some((v) => v !== undefined);
+  if (!snippetChanged && !statusChanged && extra.part.length === 0) throw new Error('Nothing to update.');
 
   const current = (await api.videos.list({ part: ['snippet', 'status'], id: [id] })).data.items?.[0];
   if (!current?.snippet || !current.status) throw new Error(`Video ${id} not found or not owned by you.`);
@@ -68,7 +123,7 @@ export async function updateVideo(
       tags: snippetPatch.tags ?? s.tags,
       categoryId: snippetPatch.categoryId ?? s.categoryId,
       defaultLanguage: snippetPatch.defaultLanguage ?? s.defaultLanguage,
-      defaultAudioLanguage: s.defaultAudioLanguage,
+      defaultAudioLanguage: snippetPatch.defaultAudioLanguage ?? s.defaultAudioLanguage,
     });
     part.push('snippet');
   }
@@ -80,13 +135,15 @@ export async function updateVideo(
       // A scheduled publish time is only allowed on private videos.
       publishAt: privacy === 'private' ? s.publishAt : null,
       embeddable: s.embeddable,
-      license: s.license,
+      license: license ?? s.license,
       publicStatsViewable: s.publicStatsViewable,
       selfDeclaredMadeForKids: madeForKids ?? s.selfDeclaredMadeForKids,
-      containsSyntheticMedia: s.containsSyntheticMedia,
+      containsSyntheticMedia: containsSyntheticMedia ?? s.containsSyntheticMedia,
     });
     part.push('status');
   }
+  Object.assign(body, extra.body);
+  part.push(...extra.part);
 
   return (await api.videos.update({ part, requestBody: body })).data;
 }
@@ -118,7 +175,8 @@ export function registerVideoTools(server: McpServer, yt: YouTubeFactory): void 
     {
       title: 'Update video',
       description:
-        'Changes title, description, tags, category, privacy or made-for-kids of your video. Only the given fields change; ' +
+        'Changes title, description, tags, category, privacy, made-for-kids, audio language, license, altered (AI) content, ' +
+        'paid promotion, recording date or brand partner of your video. Only the given fields change; ' +
         'the rest is kept (fetch → merge → videos.update). WARNING: privacyStatus public makes the video visible to ' +
         'everyone. Costs ~51 quota units. ' +
         'Needs the `core` permission group.',
@@ -130,6 +188,7 @@ export function registerVideoTools(server: McpServer, yt: YouTubeFactory): void 
         categoryId: z.string().regex(/^\d+$/).optional().describe('Numeric category id (see categories_list).'),
         privacyStatus: z.enum(['public', 'unlisted', 'private']).optional(),
         madeForKids: z.boolean().optional().describe('Self-declared made for kids (the Studio audience answer).'),
+        ...videoSettings,
       },
       annotations: OVERWRITE,
     },
@@ -155,7 +214,7 @@ export function registerVideoTools(server: McpServer, yt: YouTubeFactory): void 
     (args) =>
       runTool(async () => {
         const res = await yt('core').videos.list({
-          part: ['snippet', 'status', 'statistics', 'contentDetails'],
+          part: ['snippet', 'status', 'statistics', 'contentDetails', 'paidProductPlacementDetails', 'recordingDetails', 'brandPartner'],
           id: args.ids,
         });
         return untrustedResult(
@@ -170,6 +229,11 @@ export function registerVideoTools(server: McpServer, yt: YouTubeFactory): void 
             publishedAt: v.snippet?.publishedAt,
             privacyStatus: v.status?.privacyStatus,
             publishAt: v.status?.publishAt,
+            defaultAudioLanguage: v.snippet?.defaultAudioLanguage,
+            license: v.status?.license,
+            hasPaidProductPlacement: v.paidProductPlacementDetails?.hasPaidProductPlacement,
+            recordingDate: v.recordingDetails?.recordingDate,
+            brandPartnerChannelId: v.brandPartner?.channelId,
             duration: v.contentDetails?.duration,
             viewCount: v.statistics?.viewCount,
             likeCount: v.statistics?.likeCount,

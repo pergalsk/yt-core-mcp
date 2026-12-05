@@ -308,6 +308,24 @@ describe('live tools', () => {
     expect(yt.api.videos.update).toHaveBeenCalledTimes(2);
   });
 
+  it('live_update_broadcast sets broadcast language and paid promotion on the video only', async () => {
+    const yt = fakeYouTube();
+    const result = await (await connect(yt.factory)).callTool({
+      name: 'live_update_broadcast',
+      arguments: { broadcastId: BID, defaultAudioLanguage: 'sk', hasPaidProductPlacement: false },
+    });
+    expect(parseData(result)).toMatchObject({ steps: { videoDetails: 'ok' }, failedSteps: [] });
+    expect(yt.api.liveBroadcasts.update).not.toHaveBeenCalled();
+    expect(yt.api.videos.update).toHaveBeenCalledWith({
+      part: ['snippet', 'paidProductPlacementDetails'],
+      requestBody: {
+        id: BID,
+        snippet: { title: 'Old', categoryId: '22', defaultAudioLanguage: 'sk' },
+        paidProductPlacementDetails: { hasPaidProductPlacement: false },
+      },
+    });
+  });
+
   it('live_update_broadcast refuses an empty patch', async () => {
     const yt = fakeYouTube();
     const result = await (await connect(yt.factory)).callTool({ name: 'live_update_broadcast', arguments: { broadcastId: BID } });

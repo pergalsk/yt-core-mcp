@@ -118,8 +118,8 @@ describe('tool descriptions', () => {
     const d = await descriptions();
     expect(d.get('video_update')).toMatch(/privacyStatus public makes the video visible to everyone/);
     expect(d.get('live_list_broadcasts')).toMatch(/paged.*does not guarantee their order/);
-    expect(d.get('live_schedule_broadcast')).toMatch(/51 for category\/tags\/language/);
-    expect(d.get('live_update_broadcast')).toMatch(/51 for category\/tags\/language/);
+    expect(d.get('live_schedule_broadcast')).toMatch(/51 for video settings/);
+    expect(d.get('live_update_broadcast')).toMatch(/51 for video settings/);
     expect([...d.values()].join(' ')).not.toMatch(/~50 per/);
     expect(d.get('live_schedule_broadcast')).toMatch(/Costs 1 quota unit, plus 1 for bind/);
     expect(d.get('live_publish_broadcast')).toMatch(/Costs 2 quota units/);
