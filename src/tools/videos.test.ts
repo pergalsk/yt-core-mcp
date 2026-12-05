@@ -141,7 +141,7 @@ describe('video tools', () => {
 
   it('video_update keeps status fields and drops publishAt when made public', async () => {
     const yt = fakeYouTube();
-    const elicit = vi.fn((): ElicitResult => ({ action: 'accept', content: { confirm: true } }));
+    const elicit = vi.fn((): ElicitResult => ({ action: 'accept' }));
     const client = await connect(yt.factory, elicit);
     await client.callTool({ name: 'video_update', arguments: { videoId: VID, privacyStatus: 'public' } });
 

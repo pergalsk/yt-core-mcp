@@ -110,7 +110,7 @@ describe('comment tools', () => {
 
   it('comment_reply posts the reply after the user confirms', async () => {
     const yt = fakeYouTube();
-    const elicit = vi.fn((): ElicitResult => ({ action: 'accept', content: { confirm: true } }));
+    const elicit = vi.fn((): ElicitResult => ({ action: 'accept' }));
     const client = await connect(yt.factory, elicit);
     const result = await client.callTool(reply);
 
@@ -128,7 +128,6 @@ describe('comment tools', () => {
   it.each<ElicitResult>([
     { action: 'decline' },
     { action: 'cancel' },
-    { action: 'accept', content: { confirm: false } },
   ])('comment_reply does nothing when not confirmed (%o)', async (answer) => {
     const yt = fakeYouTube();
     const client = await connect(yt.factory, () => answer);

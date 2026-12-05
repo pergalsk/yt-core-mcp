@@ -11,13 +11,9 @@ export async function confirmAction(server: McpServer, message: string): Promise
   const res = await server.server.elicitInput({
     mode: 'form',
     message,
-    requestedSchema: {
-      type: 'object',
-      properties: { confirm: { type: 'boolean', title: 'Confirm', description: 'Check to confirm this action.' } },
-      required: ['confirm'],
-    },
+    requestedSchema: { type: 'object', properties: {} },
   });
-  if (res.action !== 'accept' || res.content?.['confirm'] !== true) {
+  if (res.action !== 'accept') {
     throw new Error('Action was not confirmed by the user. Nothing was done.');
   }
 }

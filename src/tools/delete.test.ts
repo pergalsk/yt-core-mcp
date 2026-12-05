@@ -44,7 +44,7 @@ const cases = [
   { tool: 'playlist_remove_item', arg: 'playlistItemId', api: 'playlistItems' },
 ] as const;
 
-const accept = (): ElicitResult => ({ action: 'accept', content: { confirm: true } });
+const accept = (): ElicitResult => ({ action: 'accept' });
 
 describe.each(cases)('$tool', ({ tool, arg, api: apiName }) => {
   const call = { name: tool, arguments: { [arg]: 'abc123def45' } };
@@ -76,7 +76,6 @@ describe.each(cases)('$tool', ({ tool, arg, api: apiName }) => {
   it.each<ElicitResult>([
     { action: 'decline' },
     { action: 'cancel' },
-    { action: 'accept', content: { confirm: false } },
   ])('does nothing when not confirmed (%o)', async (answer) => {
     const yt = fakeYouTube('My title');
     const client = await connect(yt.factory, () => answer);
