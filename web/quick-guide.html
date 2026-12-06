@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Quick guide — yt-core-mcp</title>
-    <meta name="description" content="Set up yt-core-mcp in 4 steps: Google client file, log in, add the server to your MCP client, check." />
+    <meta name="description" content="Set up yt-core-mcp in 3 steps: add the server to your MCP client, create your own Google app, log in." />
     <link rel="icon" type="image/png" href="logo.png" />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -20,34 +20,16 @@
     <main>
       <h1>Quick guide</h1>
       <p>
-        yt-core-mcp is a local stdio MCP server for your own YouTube channel. You need Node.js 22+ and the Google account that owns the
-        channel. Setup takes about 15 minutes, mostly in Google Cloud Console.
+        yt-core-mcp lets your AI run <strong>your own YouTube channel</strong>: live streams, uploads, video details, playlists,
+        comments and analytics. It needs a few minutes of one-time setup. After that, you just ask.
       </p>
+      <p>You need Node.js 22+ and the Google account that owns the channel.</p>
 
-      <h2 id="google">1. Google client file (one time)</h2>
-      <p>The server uses your own Google OAuth client. In <a href="https://console.cloud.google.com/">Google Cloud Console</a>:</p>
-      <ol>
-        <li>Create a new project.</li>
-        <li>Enable <strong>YouTube Data API v3</strong> (and <strong>YouTube Analytics API</strong> if you want analytics).</li>
-        <li>Set up the consent screen (<em>Google Auth Platform</em>): audience <strong>External</strong>.</li>
-        <li>Publish the app <strong>In production</strong>. In <em>Testing</em> mode Google logs you out every 7 days.</li>
-        <li>Create an OAuth client of type <strong>Desktop app</strong> and download its JSON file.</li>
-        <li>
-          Make a folder named <code>yt-core-mcp</code> in your app data folder and move the JSON file into it as
-          <code>client_secret.json</code>. The app data folder is <code>%APPDATA%</code> on Windows and <code>~/.config</code> on macOS
-          and Linux.
-        </li>
-      </ol>
-
-      <h2 id="login">2. Log in</h2>
-      <p>Run this in a terminal. If <code>npx</code> asks to install the package, answer yes (or add <code>-y</code> to skip the question). Your browser opens; sign in with the channel owner account and approve.</p>
-      <pre><code>npx yt-core-mcp auth</code></pre>
-      <p>
-        Google warns that the app isn't verified. It's your own app from step 1, so choose <em>Advanced → Go to … (unsafe)</em>. For
-        captions, comments and analytics, run the login again with <code>--add all</code> at the end.
-      </p>
-
-      <h2 id="connect">3. Add the server to your MCP client</h2>
+      <h2 id="connect">1. Add the server to your MCP client</h2>
+      <p>Claude Code:</p>
+      <pre><code>claude mcp add yt-core -- npx -y yt-core-mcp</code></pre>
+      <p>Claude Code on Windows:</p>
+      <pre><code>claude mcp add yt-core -- cmd /c npx -y yt-core-mcp</code></pre>
       <p>Any MCP client with a JSON config (Claude Desktop: <em>Settings → Developer → Edit Config</em>):</p>
       <pre><code>{
   "mcpServers": {
@@ -57,15 +39,45 @@
     }
   }
 }</code></pre>
-      <p>Claude Code:</p>
-      <pre><code>claude mcp add yt-core -- npx -y yt-core-mcp</code></pre>
+      <p>For Windows JSON, file uploads or use in all projects, see <a href="/docs#connect">connect options</a>.</p>
       <p>
-        On Windows, start it through <code>cmd /c</code>. To upload files or use it in all projects, see
-        <a href="/docs#connect">connect options</a>.
+        Check it: reconnect your client (in Claude Code: <code>/mcp</code>) and ask <em>“Check yt-core auth status.”</em> It should say
+        you are not logged in yet. That's fine: the server works.
       </p>
 
-      <h2 id="check">4. Check</h2>
-      <p>Reconnect your client (in Claude Code: <code>/mcp</code>) and ask: <em>“Check yt-core auth status.”</em></p>
+      <h2 id="google">2. Create your own Google app (one time, about 10 minutes)</h2>
+      <p class="note">
+        <strong>Why?</strong> To change your channel, Google lets programs in only through a registered app. Tools that skip this can only
+        read public data, or they send your data through their own servers. With your own app, your data goes only between your computer
+        and Google, and you get your own daily quota.
+      </p>
+      <p>In <a href="https://console.cloud.google.com/">Google Cloud Console</a>:</p>
+      <ol>
+        <li>Create a new project.</li>
+        <li>Enable <strong>YouTube Data API v3</strong> (and <strong>YouTube Analytics API</strong> if you want analytics).</li>
+        <li>Set up the consent screen (<em>Google Auth Platform</em>): audience <strong>External</strong>.</li>
+        <li>Publish the app <strong>In production</strong>. In <em>Testing</em> mode Google logs you out every 7 days.</li>
+        <li>Create an OAuth client of type <strong>Desktop app</strong> (the login runs on your computer) and download its JSON file.</li>
+        <li>
+          Make a folder named <code>yt-core-mcp</code> in your app data folder and move the JSON file into it as
+          <code>client_secret.json</code>. The app data folder is <code>%APPDATA%</code> on Windows and <code>~/.config</code> on macOS
+          and Linux. The server looks for the file there.
+        </li>
+      </ol>
+
+      <h2 id="login">3. Log in</h2>
+      <p>Run this in a terminal. Your browser opens; sign in with the channel owner account and approve.</p>
+      <pre><code>npx -y yt-core-mcp auth</code></pre>
+      <p class="note">
+        <strong>Why a terminal?</strong> So only you can log in. The AI never sees your password or token. The token is kept in your
+        system password vault.
+      </p>
+      <p>Google warns that the app isn't verified. It's your own app from step 2, so choose <em>Advanced → Go to … (unsafe)</em>.</p>
+      <p>The first login asks only for basic access. Add more when you need it:</p>
+      <pre><code>npx -y yt-core-mcp auth --add all   # captions, comments and analytics
+npx -y yt-core-mcp auth --status    # show login and permissions
+npx -y yt-core-mcp auth --logout    # log out and remove access</code></pre>
+      <p>Reconnect your client, ask <em>“Check yt-core auth status”</em> again, then try <em>“List my last 5 videos.”</em></p>
       <p class="note">Risky actions — deleting, replying to comments, making a video public — always ask you to confirm first.</p>
 
       <h2>Next</h2>
