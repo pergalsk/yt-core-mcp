@@ -18,21 +18,13 @@ Each tool description tells the model which permission it needs and how much quo
 
 ## Setup
 
-You need Node.js 22+ and the Google account that owns the channel.
+Let your AI run your own YouTube channel. It needs a few minutes of one-time setup. You need Node.js 22+ and the Google account that owns the channel.
 
-1. **Google client file** (one time). In [Google Cloud Console](https://console.cloud.google.com/):
-   - Create a new project.
-   - Enable **YouTube Data API v3** (and **YouTube Analytics API** if you want analytics).
-   - Set up the consent screen (*Google Auth Platform*): audience **External**.
-   - Publish the app **In production**. In *Testing* mode Google logs you out every 7 days.
-   - Create an OAuth client of type **Desktop app** and download its JSON file.
-   - Make a folder named `yt-core-mcp` in your app data folder and move the JSON file into it as `client_secret.json`. The app data folder is `%APPDATA%` on Windows and `~/.config` on macOS and Linux.
-2. **Log in** in a terminal (if `npx` asks to install the package, answer yes). Your browser opens; sign in with the channel owner account and approve:
+1. **Add the server to your MCP client** (Windows needs `cmd /c`, see [Connect options](#connect-options)):
    ```sh
-   npx yt-core-mcp auth
+   claude mcp add yt-core -- npx -y yt-core-mcp
    ```
-   Google warns that the app isn't verified. It's your own app, so choose *Advanced → Go to … (unsafe)*.
-3. **Add the server to your MCP client** (Windows needs `cmd /c`, see [Connect options](#connect-options)):
+   Or in a JSON config:
    ```json
    {
      "mcpServers": {
@@ -43,7 +35,28 @@ You need Node.js 22+ and the Google account that owns the channel.
      }
    }
    ```
-4. **Check**: reconnect your client and ask *"Check yt-core auth status"*.
+   Check: reconnect your client and ask *"Check yt-core auth status"*. "Not logged in" is fine for now.
+2. **Create your own Google app** (one time, about 10 minutes).
+   *Why?* To change your channel, Google lets programs in only through a registered app. Tools that skip this can only read public data, or they send your data through their own servers. With your own app, your data goes only between your computer and Google, and you get your own daily quota.
+   In [Google Cloud Console](https://console.cloud.google.com/):
+   - Create a new project.
+   - Enable **YouTube Data API v3** (and **YouTube Analytics API** if you want analytics).
+   - Set up the consent screen (*Google Auth Platform*): audience **External**.
+   - Publish the app **In production** (in *Testing* mode Google logs you out every 7 days).
+   - Create an OAuth client of type **Desktop app** and download its JSON file.
+   - Rename the JSON file to `client_secret.json` and move it here (make the `yt-core-mcp` folder first):
+     ```sh
+     %APPDATA%\yt-core-mcp\client_secret.json         # Windows
+     ~/.config/yt-core-mcp/client_secret.json         # macOS and Linux
+     ```
+3. **Log in** in a terminal. Your browser opens; sign in with the channel owner account and approve:
+   ```sh
+   npx -y yt-core-mcp auth
+   ```
+   *Why a terminal?* So only you can log in. The AI never sees your password or token.
+   Google warns that the app isn't verified. Choose *Advanced → Go to … (unsafe)*.
+   *Why is this safe?* It's your own app from step 2. Google reviews only apps that many people use. You are its only user, and the access goes only to the server on your computer.
+   For captions, comments and analytics, add `--add all` (see [Commands](#commands)). Then reconnect your client.
 
 ## Connect options
 
