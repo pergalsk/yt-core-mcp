@@ -77,10 +77,13 @@
         system password vault.
       </p>
       <p>Google warns that the app isn't verified. It's your own app from step 2, so choose <em>Advanced → Go to … (unsafe)</em>.</p>
-      <p>The first login asks only for basic access. Add more when you need it:</p>
-      <pre><code>npx -y yt-core-mcp auth --add all   # captions, comments and analytics
-npx -y yt-core-mcp auth --status    # show login and permissions
-npx -y yt-core-mcp auth --logout    # log out and remove access</code></pre>
+      <p>The first login asks only for basic access (live streams, videos, uploads, playlists). Add more when you need it:</p>
+      <pre><code>npx -y yt-core-mcp auth --add engagement   # captions and comments
+npx -y yt-core-mcp auth --add analytics    # analytics reports
+npx -y yt-core-mcp auth --add all          # both at once</code></pre>
+      <p>Each command opens the browser again; approve the new access. Other commands:</p>
+      <pre><code>npx -y yt-core-mcp auth --status   # show login and permissions
+npx -y yt-core-mcp auth --logout   # log out and remove access</code></pre>
       <p>Reconnect your client, ask <em>“Check yt-core auth status”</em> again, then try <em>“List my last 5 videos.”</em></p>
       <p class="note">Risky actions — deleting, replying to comments, making a video public — always ask you to confirm first.</p>
 
