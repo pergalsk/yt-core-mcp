@@ -44,7 +44,11 @@ Let your AI run your own YouTube channel. It needs a few minutes of one-time set
    - Set up the consent screen (*Google Auth Platform*): audience **External**.
    - Publish the app **In production** (in *Testing* mode Google logs you out every 7 days).
    - Create an OAuth client of type **Desktop app** and download its JSON file.
-   - Make a folder named `yt-core-mcp` in your app data folder and move the JSON file into it as `client_secret.json`. The app data folder is `%APPDATA%` on Windows and `~/.config` on macOS and Linux.
+   - Rename the JSON file to `client_secret.json` and move it here (make the `yt-core-mcp` folder first):
+     ```sh
+     %APPDATA%\yt-core-mcp\client_secret.json         # Windows
+     ~/.config/yt-core-mcp/client_secret.json         # macOS and Linux
+     ```
 3. **Log in** in a terminal. Your browser opens; sign in with the channel owner account and approve:
    ```sh
    npx -y yt-core-mcp auth

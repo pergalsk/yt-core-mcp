@@ -60,9 +60,12 @@
         <li>Publish the app <strong>In production</strong> (in <em>Testing</em> mode Google logs you out every 7 days).</li>
         <li>Create an OAuth client of type <strong>Desktop app</strong> (the login runs on your computer) and download its JSON file.</li>
         <li>
-          Make a folder named <code>yt-core-mcp</code> in your app data folder and move the JSON file into it as
-          <code>client_secret.json</code>. The app data folder is <code>%APPDATA%</code> on Windows and <code>~/.config</code> on macOS
-          and Linux. The server looks for the file there.
+          Rename the JSON file to <code>client_secret.json</code> and move it here (make the <code>yt-core-mcp</code> folder first). The
+          server looks for the file there.
+          <p>Windows:</p>
+          <pre><code>%APPDATA%\yt-core-mcp\client_secret.json</code></pre>
+          <p>macOS and Linux:</p>
+          <pre><code>~/.config/yt-core-mcp/client_secret.json</code></pre>
         </li>
       </ol>
 
