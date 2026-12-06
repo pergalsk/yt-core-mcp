@@ -54,7 +54,8 @@ Let your AI run your own YouTube channel. It needs a few minutes of one-time set
    npx -y yt-core-mcp auth
    ```
    *Why a terminal?* So only you can log in. The AI never sees your password or token.
-   Google warns that the app isn't verified. It's your own app, so choose *Advanced → Go to … (unsafe)*.
+   Google warns that the app isn't verified. Choose *Advanced → Go to … (unsafe)*.
+   *Why is this safe?* It's your own app from step 2. Google reviews only apps that many people use. You are its only user, and the access goes only to the server on your computer.
    For captions, comments and analytics, add `--add all` (see [Commands](#commands)). Then reconnect your client.
 
 ## Connect options
